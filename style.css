@@ -5,39 +5,73 @@
     box-sizing: border-box;
 }
 
-body {
-    background: #0b0e14;
-    color: #d4d4d4;
+:root {
+    --bg: #0b0e14;
+    --panel: #11151d;
+    --border: #252b36;
+    --text: #d4d4d4;
+    --muted: #8592a5;
+    --blue: #2677d9;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
     font-family: Consolas, "Courier New", monospace;
-    height: 100vh;
+}
+
+body {
+    min-height: 100dvh;
     overflow: hidden;
 }
 
-.app {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background: var(--blue);
+    color: white;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 12px;
 }
 
-/* TOP BAR */
+button:active {
+    opacity: .75;
+}
+
+/* APP */
+
+.app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HEADER */
 
 .topbar {
     height: 55px;
-    background: #11151d;
-    border-bottom: 1px solid #252b36;
+    min-height: 55px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px;
+    padding: 0 16px;
+    gap: 10px;
 }
 
 .logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 18px;
+    gap: 9px;
+    font-size: 17px;
     font-weight: bold;
-    color: #ffffff;
+    color: white;
 }
 
 .logo-icon {
@@ -46,8 +80,8 @@ body {
 }
 
 .top-status {
-    font-size: 12px;
-    color: #8d98a8;
+    font-size: 11px;
+    color: var(--muted);
 }
 
 .status-dot {
@@ -56,21 +90,7 @@ body {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    margin-right: 6px;
-}
-
-button {
-    cursor: pointer;
-    border: none;
-    border-radius: 5px;
-    background: #2677d9;
-    color: white;
-    padding: 9px 14px;
-    font-family: inherit;
-}
-
-button:hover {
-    background: #388df0;
+    margin-right: 5px;
 }
 
 /* WORKSPACE */
@@ -79,24 +99,25 @@ button:hover {
     flex: 1;
     display: flex;
     min-height: 0;
+    min-width: 0;
 }
 
 /* SIDEBAR */
 
 .sidebar {
-    width: 220px;
+    width: 210px;
     flex-shrink: 0;
-    background: #11151d;
-    border-right: 1px solid #252b36;
-    padding: 20px 12px;
-    font-size: 13px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 18px 12px;
+    font-size: 12px;
 }
 
 .sidebar h3 {
-    font-size: 11px;
+    font-size: 10px;
     color: #7d899b;
     letter-spacing: 1px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
 }
 
 .folder {
@@ -106,7 +127,7 @@ button:hover {
 }
 
 .file {
-    padding: 9px 12px;
+    padding: 10px;
     margin: 3px 0;
     border-radius: 4px;
     color: #aab4c3;
@@ -114,64 +135,67 @@ button:hover {
 
 .file.active {
     background: #202c3c;
-    color: #ffffff;
+    color: white;
 }
 
 .sidebar-bottom {
-    margin-top: 45px;
+    margin-top: 40px;
     line-height: 2.2;
-    color: #8592a5;
-    font-size: 11px;
+    color: var(--muted);
+    font-size: 10px;
 }
 
 /* EDITOR */
 
 .editor-area {
     flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    min-width: 0;
-    background: #0b0e14;
+    background: var(--bg);
 }
 
 .editor-tabs {
     height: 42px;
-    background: #11151d;
-    border-bottom: 1px solid #252b36;
+    min-height: 42px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
+    padding: 0 15px;
 }
 
 .tab {
-    padding: 12px 16px;
-    color: #ffffff;
+    padding: 12px;
+    color: white;
     border-bottom: 2px solid #4b9eff;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .language {
     color: #718096;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .code-container {
     flex: 1;
+    min-height: 0;
     overflow: auto;
-    padding: 25px;
-    font-size: 14px;
+    padding: 22px;
+    -webkit-overflow-scrolling: touch;
 }
 
 .code-output {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.9;
-    color: #d4d4d4;
+    font-size: 13px;
 }
 
 .welcome {
-    margin-top: 100px;
+    margin-top: 80px;
     text-align: center;
     color: #667386;
 }
@@ -185,22 +209,25 @@ button:hover {
 
 .input-area {
     display: flex;
-    gap: 10px;
-    padding: 15px;
-    border-top: 1px solid #252b36;
-    background: #11151d;
+    gap: 9px;
+    padding: 12px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--panel);
 }
 
 .input-area input {
     flex: 1;
     min-width: 0;
+    width: 100%;
     padding: 13px;
     background: #0b0e14;
     border: 1px solid #303a49;
-    border-radius: 5px;
+    border-radius: 6px;
     color: white;
     outline: none;
     font-family: inherit;
+    font-size: 14px;
 }
 
 .input-area input:focus {
@@ -208,25 +235,27 @@ button:hover {
 }
 
 .input-area button {
-    min-width: 110px;
+    flex-shrink: 0;
 }
 
 /* TERMINAL */
 
 .terminal {
-    height: 175px;
+    height: 155px;
+    min-height: 100px;
     flex-shrink: 0;
     background: #090c11;
-    border-top: 1px solid #252b36;
+    border-top: 1px solid var(--border);
     overflow: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .terminal-header {
-    padding: 11px 17px;
+    padding: 10px 15px;
     border-bottom: 1px solid #202630;
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 10px;
     color: #9ba8ba;
 }
 
@@ -235,9 +264,9 @@ button:hover {
 }
 
 #terminalOutput {
-    padding: 12px 17px;
-    font-size: 11px;
-    line-height: 1.9;
+    padding: 10px 15px;
+    font-size: 10px;
+    line-height: 1.8;
     color: #8b98a9;
 }
 
@@ -245,48 +274,149 @@ button:hover {
 
 .statusbar {
     height: 25px;
+    min-height: 25px;
     background: #1765b4;
     color: white;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 12px;
-    font-size: 10px;
+    padding: 0 10px;
+    font-size: 9px;
+    gap: 8px;
 }
 
-/* FULLSCREEN */
+/* TABLET */
 
-:fullscreen .app {
-    width: 100%;
-    height: 100%;
+@media (max-width: 900px) {
+    .sidebar {
+        width: 165px;
+    }
+
+    .code-container {
+        padding: 16px;
+    }
 }
 
 /* MOBILE */
 
-@media (max-width: 650px) {
-    .sidebar {
-        width: 125px;
-        padding: 12px 7px;
-        font-size: 10px;
+@media (max-width: 600px) {
+
+    body {
+        overflow: hidden;
+    }
+
+    .topbar {
+        height: 50px;
+        min-height: 50px;
+        padding: 0 10px;
+    }
+
+    .logo {
+        font-size: 15px;
+    }
+
+    .logo-icon {
+        font-size: 19px;
     }
 
     .top-status {
         display: none;
     }
 
-    .logo {
-        font-size: 14px;
+    #fullscreenBtn {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .workspace {
+        width: 100%;
+    }
+
+    .editor-tabs {
+        height: 38px;
+        min-height: 38px;
+        padding: 0 10px;
+    }
+
+    .tab {
+        padding: 10px;
+        font-size: 11px;
     }
 
     .code-container {
-        padding: 12px;
+        padding: 13px 10px;
+    }
+
+    .code-output {
+        font-size: 11px;
+        line-height: 1.85;
+    }
+
+    .welcome {
+        margin-top: 65px;
+        padding: 10px;
+    }
+
+    .welcome h2 {
+        font-size: 19px;
+    }
+
+    .welcome p {
+        font-size: 11px;
+    }
+
+    .input-area {
+        padding: 9px;
+        gap: 7px;
+    }
+
+    .input-area input {
+        padding: 12px 9px;
+        font-size: 13px;
+    }
+
+    .input-area button {
+        padding: 10px;
+        font-size: 11px;
+        min-width: 76px;
     }
 
     .terminal {
-        height: 145px;
+        height: 125px;
+        min-height: 85px;
+    }
+
+    .terminal-header {
+        padding: 8px 10px;
+    }
+
+    #terminalOutput {
+        padding: 8px 10px;
+        font-size: 9px;
     }
 
     .statusbar {
         font-size: 8px;
+        padding: 0 6px;
+    }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media (max-width: 360px) {
+    .statusbar span:last-child {
+        display: none;
+    }
+
+    .input-area button {
+        min-width: 65px;
+    }
+
+    .code-output {
+        font-size: 10px;
     }
 }
