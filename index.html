@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeFlow - Developer Studio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <header class="topbar">
+            <div class="logo">
+                <span class="logo-icon">&lt;/&gt;</span>
+                <span>CodeFlow</span>
+            </div>
+
+            <div class="top-status">
+                <span class="status-dot"></span>
+                All systems operational
+            </div>
+
+            <button id="fullscreenBtn">⛶ Fullscreen</button>
+        </header>
+
+        <div class="workspace">
+
+            <aside class="sidebar">
+                <h3>EXPLORER</h3>
+
+                <div class="folder">▼ CODEFLOW</div>
+                <div class="file active">📄 main.js</div>
+                <div class="file">📄 index.html</div>
+                <div class="file">📄 style.css</div>
+                <div class="file">📄 config.json</div>
+
+                <div class="sidebar-bottom">
+                    <h3>WORKSPACE</h3>
+                    <p>Project: CodeFlow</p>
+                    <p>Version: 1.0.0</p>
+                    <p>Environment: Production</p>
+                </div>
+            </aside>
+
+            <main class="editor-area">
+
+                <div class="editor-tabs">
+                    <div class="tab active">main.js</div>
+                    <span class="language">JavaScript</span>
+                </div>
+
+                <div class="code-container">
+                    <div id="codeOutput" class="code-output">
+                        <div class="welcome">
+                            <h2>Welcome to CodeFlow</h2>
+                            <p>Start typing to generate code.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <input
+                        id="userInput"
+                        type="text"
+                        placeholder="Type anything... watch it become code."
+                        autocomplete="off"
+                    >
+                    <button id="generateBtn">Generate ↗</button>
+                </div>
+
+                <div class="terminal">
+                    <div class="terminal-header">
+                        <span>TERMINAL</span>
+                        <span class="terminal-indicator">● ACTIVE</span>
+                    </div>
+
+                    <div id="terminalOutput">
+                        <p>[SYSTEM] CodeFlow initialized.</p>
+                        <p>[SYSTEM] Development environment ready.</p>
+                        <p>[INFO] Waiting for input...</p>
+                    </div>
+                </div>
+
+            </main>
+
+        </div>
+
+        <footer class="statusbar">
+            <span>● Ready</span>
+            <span>UTF-8</span>
+            <span>JavaScript</span>
+            <span>CodeFlow Engine v1.0</span>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
