@@ -1,18 +1,96 @@
 
-const input = document.getElementById("userInput");
-const output = document.getElementById("codeOutput");
+const editor = document.getElementById("editor");
 const terminal = document.getElementById("terminalOutput");
-const generateBtn = document.getElementById("generateBtn");
-const fullscreenBtn = document.getElementById("fullscreenBtn");
+const lineCount = document.getElementById("lineCount");
 
-let lineCount = 0;
+let keystrokes = 0;
+let generatedBlocks = 0;
 
-function log(message) {
-    const p = document.createElement("p");
-    p.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
-    terminal.appendChild(p);
-    terminal.scrollTop = terminal.scrollHeight;
-}
+const codeLines = [
+    "// CodeFlow Development Environment",
+    "// Initializing source generation engine...",
+    "",
+    'const Runtime = new Engine({ mode: "development" });',
+    ""
+];
+
+const templates = [
+    id => [
+        `async function initializeModule_${id}() {`,
+        `    const resources = await ResourceManager.loadAll();`,
+        `    const module = new ModuleController(resources);`,
+        `    module.initialize();`,
+        `    return module;`,
+        `}`,
+        ""
+    ],
+
+    id => [
+        `class SystemController_${id} {`,
+        `    constructor(config) {`,
+        `        this.config = config;`,
+        `        this.status = "initialized";`,
+        `    }`,
+        `    async execute() {`,
+        `        await this.loadDependencies();`,
+        `        return this.startRuntime();`,
+        `    }`,
+        `}`,
+        ""
+    ],
+
+    id => [
+        `const moduleConfig_${id} = {`,
+        `    enabled: true,`,
+        `    debug: false,`,
+        `    optimization: true,`,
+        `    environment: "production"`,
+        `};`,
+        "",
+        `Engine.register(moduleConfig_${id});`,
+        ""
+    ],
+
+    id => [
+        `function processData_${id}(input) {`,
+        `    if (!input) return null;`,
+        `    const result = DataProcessor.transform(input);`,
+        `    return result;`,
+        `}`,
+        ""
+    ],
+
+    id => [
+        `const renderer_${id} = new Renderer({`,
+        `    antialiasing: true,`,
+        `    hardwareAcceleration: true,`,
+        `    frameRate: 60`,
+        `});`,
+        "",
+        `renderer_${id}.initialize();`,
+        ""
+    ],
+
+    id => [
+        `async function loadAssets_${id}() {`,
+        `    const assets = await AssetManager.load();`,
+        `    await AssetManager.validate(assets);`,
+        `    return assets;`,
+        `}`,
+        ""
+    ],
+
+    id => [
+        `const pipeline_${id} = new BuildPipeline();`,
+        `pipeline_${id}.configure({`,
+        `    minify: true,`,
+        `    sourceMaps: false,`,
+        `    target: "production"`,
+        `});`,
+        `pipeline_${id}.prepare();`,
+        ""
+    ]
+];
 
 function escapeHTML(text) {
     return text.replace(/[&<>"']/g, char => ({
@@ -24,159 +102,178 @@ function escapeHTML(text) {
     })[char]);
 }
 
-function makeCode(text) {
-    const safe = escapeHTML(text);
-    const id = Math.random().toString(36).slice(2, 9);
-
-    const templates = [
-`// Generated development module
-const ${"Module_" + id} = {
-    name: "${safe}",
-    version: "1.0.0",
-    status: "initialized",
-
-    async initialize() {
-        console.log("Initializing ${safe}");
-        await this.loadResources();
-        return this.execute();
-    },
-
-    async loadResources() {
-        return ResourceManager.load("${id}");
-    },
-
-    execute() {
-        return Engine.process(this);
-    }
-};
-
-${"Module_" + id}.initialize();`,
-
-`import { Engine, Renderer } from "@core/runtime";
-import { ResourceManager } from "@core/assets";
-
-class ${"System_" + id} {
-    constructor() {
-        this.config = {
-            identifier: "${safe}",
-            enabled: true,
-            debug: false
-        };
-    }
-
-    async start() {
-        const resources = await ResourceManager.loadAll();
-        Engine.initialize(resources);
-        Renderer.render(this.config);
-    }
-
-    update(deltaTime) {
-        Engine.update(deltaTime);
-    }
-}
-
-export default ${"System_" + id};`,
-
-`const CONFIG = Object.freeze({
-    project: "${safe}",
-    build: "${id}",
-    environment: "production",
-    features: {
-        rendering: true,
-        optimization: true,
-        debugging: false
-    }
-});
-
-function initializeSystem(config = CONFIG) {
-    if (!config) {
-        throw new Error("Invalid configuration");
-    }
-
-    const runtime = new Runtime(config);
-    runtime.initialize();
-    return runtime;
-}
-
-initializeSystem();`
-    ];
-
-    return templates[Math.floor(Math.random() * templates.length)];
-}
-
 function highlight(code) {
-    const escaped = escapeHTML(code);
+    let html = escapeHTML(code);
 
-    return escaped
-        .replace(/(\/\/.*)/g, '<span style="color:#718096">$1</span>')
-        .replace(/(&quot;.*?&quot;)/g, '<span style="color:#c3e88d">$1</span>')
-        .replace(/\b(const|let|var|function|return|async|await|class|new|import|from|export|default|if|throw)\b/g,
-            '<span style="color:#c792ea">$1</span>')
-        .replace(/\b(true|false|null|undefined)\b/g,
-            '<span style="color:#ff9e64">$1</span>')
-        .replace(/\b(console|Math|Object|Promise)\b/g,
-            '<span style="color:#82aaff">$1</span>');
+    html = html.replace(
+        /(\/\/.*)/g,
+        '<span class="comment">$1</span>'
+    );
+
+    html = html.replace(
+        /(&quot;.*?&quot;)/g,
+        '<span class="string">$1</span>'
+    );
+
+    html = html.replace(
+        /\b(const|let|var|function|return|async|await|class|new|if|else|throw|import|from|export|default|this)\b/g,
+        '<span class="keyword">$1</span>'
+    );
+
+    html = html.replace(
+        /\b(true|false|null|undefined)\b/g,
+        '<span class="number">$1</span>'
+    );
+
+    html = html.replace(
+        /\b(console|Math|Object|Promise)\b/g,
+        '<span class="function">$1</span>'
+    );
+
+    return html;
 }
 
-function generateCode() {
-    const text = input.value.trim();
+function renderCode() {
+    editor.innerHTML = "";
 
-    if (!text) {
-        log("Waiting for valid input...");
-        return;
-    }
-
-    const code = makeCode(text);
-
-    output.innerHTML = "";
-
-    const lines = code.split("\n");
-
-    lines.forEach((line, index) => {
+    codeLines.forEach((code, index) => {
         const row = document.createElement("div");
-        row.style.display = "flex";
-        row.style.gap = "20px";
+        row.className = "code-line";
 
         const number = document.createElement("span");
-        number.style.color = "#536174";
-        number.style.minWidth = "25px";
-        number.style.textAlign = "right";
+        number.className = "line-number";
         number.textContent = index + 1;
 
         const content = document.createElement("span");
-        content.innerHTML = highlight(line);
+        content.className = "line-content";
+        content.innerHTML = highlight(code);
 
         row.appendChild(number);
         row.appendChild(content);
-        output.appendChild(row);
+        editor.appendChild(row);
     });
 
-    lineCount = lines.length;
+    lineCount.textContent = `Ln ${codeLines.length}`;
 
-    log("Input received successfully.");
-    log("Generating source structure...");
-    log("Building development module...");
-    log(`${lineCount} lines generated.`);
-    log("Compilation simulation completed.");
-
-    input.value = "";
+    editor.scrollTop = editor.scrollHeight;
 }
 
-generateBtn.addEventListener("click", generateCode);
+function log(message, success = false) {
+    const entry = document.createElement("div");
 
-input.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        generateCode();
+    if (success) {
+        entry.className = "success";
+    }
+
+    entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+
+    terminal.appendChild(entry);
+
+    while (terminal.children.length > 35) {
+        terminal.removeChild(terminal.firstChild);
+    }
+
+    terminal.scrollTop = terminal.scrollHeight;
+}
+
+function generateBlock() {
+    generatedBlocks++;
+
+    const id = generatedBlocks.toString().padStart(3, "0");
+
+    const template = templates[
+        (generatedBlocks - 1) % templates.length
+    ];
+
+    const newLines = template(id);
+
+    codeLines.push(...newLines);
+
+    renderCode();
+
+    log(`Generating module ${id}...`, true);
+    log("Source structure updated.");
+}
+
+function handleActivity() {
+    keystrokes++;
+
+    // Generate new source code every two keystrokes.
+    if (keystrokes % 2 === 0) {
+        generateBlock();
+    }
+
+    if (keystrokes % 10 === 0) {
+        log("Analyzing development context...");
+        log("Runtime environment synchronized.", true);
+    }
+}
+
+// DESKTOP KEYBOARD
+
+editor.addEventListener("keydown", event => {
+    if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey
+    ) {
+        event.preventDefault();
+        return;
+    }
+
+    if (event.key === "Tab") {
+        event.preventDefault();
+        handleActivity();
+        return;
+    }
+
+    if (
+        event.key.length === 1 ||
+        event.key === "Enter" ||
+        event.key === "Backspace"
+    ) {
+        event.preventDefault();
+        handleActivity();
     }
 });
 
-fullscreenBtn.addEventListener("click", () => {
-    if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen();
-    } else {
-        document.exitFullscreen();
+// MOBILE KEYBOARD
+
+editor.addEventListener("beforeinput", event => {
+    event.preventDefault();
+
+    if (
+        event.inputType === "insertText" ||
+        event.inputType === "insertLineBreak" ||
+        event.inputType === "deleteContentBackward"
+    ) {
+        handleActivity();
     }
 });
 
-log("CodeFlow engine loaded.");
-log("Source transformation module ready.");
+// PASTE SUPPORT
+
+editor.addEventListener("paste", event => {
+    event.preventDefault();
+
+    const text = event.clipboardData.getData("text");
+
+    for (let i = 0; i < Math.min(text.length, 100); i++) {
+        handleActivity();
+    }
+});
+
+// KEEP EDITOR READY
+
+editor.addEventListener("click", () => {
+    editor.focus();
+});
+
+// INITIALIZE
+
+renderCode();
+
+log("Source generator initialized.", true);
+log("JavaScript environment loaded.", true);
+log("Waiting for developer activity...");
+
